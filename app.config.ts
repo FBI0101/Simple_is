@@ -142,6 +142,7 @@ const config: ExpoConfig = {
         android: {
           buildArchs: ["armeabi-v7a", "arm64-v8a"],
           minSdkVersion: 24,
+          extraMavenRepos: [`file://${process.cwd()}/modules/simpleis-ytdlp/android/maven-repo`],
         },
       },
     ],

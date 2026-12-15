@@ -15,5 +15,5 @@ android {
 }
 
 dependencies {
-  implementation files('libs/yt-dlp-android-release.aar')
+  implementation 'dev.ffmpegkit-maintained:yt-dlp-android:2.0.2-simpleis-4af1947'
 }

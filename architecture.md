@@ -5,7 +5,7 @@
 - A tela principal vive em `app/(tabs)/index.tsx`; componentes de prévia e escolha de opções ficam em `components/editor/`.
 - Regras puras de proporção/corte/cor ficam em `lib/editor-options.ts`; validação, URL canônica e título YouTube ficam em `lib/youtube.ts`.
 - `lib/youtube-download.ts` liga a tela ao módulo Expo local `modules/simpleis-ytdlp/`; o módulo Kotlin chama yt-dlp dentro do processo Android e emite eventos de progresso.
-- O AAR de yt-dlp não vem de um pacote Maven desatualizado: o GitHub Actions compila uma revisão fixada do repositório `ffmpegkit-maintained/yt-dlp-android` (commit `4af1947c8c6d2c227e59c325454e85f1e78f0759`) com Python 3.13 antes do prebuild. Essa revisão fixa yt-dlp 2026.11.23 e certifi 2026.11.20.
+- O AAR de yt-dlp não vem de um pacote Maven desatualizado: o GitHub Actions compila uma revisão fixada do repositório `ffmpegkit-maintained/yt-dlp-android` (commit `4af1947c8c6d2c227e59c325454e85f1e78f0759`) com Python 3.13 e o registra num repositório Maven local temporário, que o módulo Expo consome como dependência transitiva válida do APK. Essa revisão fixa yt-dlp 2026.11.23 e certifi 2026.11.20.
 - O app seleciona somente MP4 até 720p (`best[ext=mp4][height<=720]`), sem fallback para resolução superior, e desativa playlists. Não injeta cookies/login nem ativa impersonação TLS. A saída fica em diretório privado `Movies/SimpleIs/<id>` do app, sem upload ao backend.
 - O AAR oferece ABI arm64-v8a e x86_64; a configuração atual do APK inclui armeabi-v7a e arm64-v8a. Assim, o editor continua disponível em 32-bit, mas o downloader exige arm64.
 - Modelos são salvos em AsyncStorage no dispositivo através de `hooks/use-editor-templates.ts`.

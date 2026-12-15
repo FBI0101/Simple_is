@@ -28,7 +28,24 @@ if [[ -z "$AAR_PATH" ]]; then
   exit 1
 fi
 
-DEST_DIR="$ROOT_DIR/modules/simpleis-ytdlp/android/libs"
+UPSTREAM_VERSION="$(sed -n 's/^VERSION=//p' "$SOURCE_DIR/gradle.properties" | head -n 1)"
+if [[ -z "$UPSTREAM_VERSION" ]]; then
+  echo "Could not read the upstream yt-dlp Android version." >&2
+  exit 1
+fi
+MAVEN_VERSION="${UPSTREAM_VERSION}-simpleis-${SOURCE_REF:0:7}"
+DEST_DIR="$ROOT_DIR/modules/simpleis-ytdlp/android/maven-repo/dev/ffmpegkit-maintained/yt-dlp-android/$MAVEN_VERSION"
 mkdir -p "$DEST_DIR"
-install -m 0644 "$AAR_PATH" "$DEST_DIR/yt-dlp-android-release.aar"
-printf 'Built and staged %s (%s bytes)\n' "$DEST_DIR/yt-dlp-android-release.aar" "$(stat -c '%s' "$DEST_DIR/yt-dlp-android-release.aar")"
+install -m 0644 "$AAR_PATH" "$DEST_DIR/yt-dlp-android-$MAVEN_VERSION.aar"
+cat > "$DEST_DIR/yt-dlp-android-$MAVEN_VERSION.pom" <<EOF
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.ffmpegkit-maintained</groupId>
+  <artifactId>yt-dlp-android</artifactId>
+  <version>$MAVEN_VERSION</version>
+  <packaging>aar</packaging>
+  <name>yt-dlp-android (Simple Is pinned build)</name>
+  <description>Locally compiled from upstream commit $SOURCE_REF.</description>
+</project>
+EOF
+printf 'Built and staged %s (%s bytes)\n' "$DEST_DIR/yt-dlp-android-$MAVEN_VERSION.aar" "$(stat -c '%s' "$DEST_DIR/yt-dlp-android-$MAVEN_VERSION.aar")"
