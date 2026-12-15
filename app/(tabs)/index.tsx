@@ -5,6 +5,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,7 +30,8 @@ import {
   type EditorSettings,
 } from "@/lib/editor-options";
 import { exportAndShareVideo } from "@/lib/export-video";
-import { fetchYouTubeTitle } from "@/lib/youtube";
+import { downloadYouTubeVideo } from "@/lib/youtube-download";
+import { fetchYouTubeTitle, getCanonicalYouTubeUrl } from "@/lib/youtube";
 
 const COLORS = {
   ink: "#25364A",
@@ -108,6 +110,9 @@ export default function HomeScreen() {
   const [templateName, setTemplateName] = useState("");
   const [busy, setBusy] = useState(false);
   const [readingTitle, setReadingTitle] = useState(false);
+  const [downloadingYoutube, setDownloadingYoutube] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [authorizationConfirmed, setAuthorizationConfirmed] = useState(false);
   const [notice, setNotice] = useState("");
   const { templates, ready, saveTemplate, deleteTemplate } = useEditorTemplates();
 
@@ -128,13 +133,48 @@ export default function HomeScreen() {
     try {
       const title = await fetchYouTubeTitle(youtubeLink);
       setVideoTitle(title);
-      setNotice("Título carregado. Para editar, importe um arquivo de vídeo autorizado.");
+      setNotice("Título carregado. Para editar, importe ou baixe um vídeo que você tenha autorização para usar.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Não consegui ler esse link.");
     } finally {
       setReadingTitle(false);
     }
   }, [youtubeLink]);
+
+  const downloadVideo = useCallback(async () => {
+    const canonicalUrl = getCanonicalYouTubeUrl(youtubeLink);
+    if (!canonicalUrl) {
+      setNotice("Cole um link válido de vídeo do YouTube.");
+      return;
+    }
+    if (!authorizationConfirmed) {
+      setNotice("Confirme que você tem autorização para baixar este vídeo.");
+      return;
+    }
+
+    setDownloadingYoutube(true);
+    setDownloadProgress(0);
+    setNotice("Verificando o título e preparando o download no aparelho…");
+    try {
+      const title = await fetchYouTubeTitle(canonicalUrl);
+      setVideoTitle(title);
+      const downloadedVideo = await downloadYouTubeVideo(canonicalUrl, (progress, etaSeconds) => {
+        const roundedProgress = Math.round(progress);
+        setDownloadProgress(roundedProgress);
+        setNotice(
+          etaSeconds > 0
+            ? `Baixando MP4 no aparelho: ${roundedProgress}% · cerca de ${etaSeconds}s restantes.`
+            : `Baixando MP4 no aparelho: ${roundedProgress}%.`,
+        );
+      });
+      setVideoUri(downloadedVideo.uri);
+      setNotice("Vídeo baixado e carregado no aparelho. Ajuste o formato e o enquadramento.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Não consegui baixar esse vídeo.");
+    } finally {
+      setDownloadingYoutube(false);
+    }
+  }, [authorizationConfirmed, youtubeLink]);
 
   const pasteLink = useCallback(async () => {
     try {
@@ -144,6 +184,7 @@ export default function HomeScreen() {
         return;
       }
       setYoutubeLink(copiedText.trim());
+      setAuthorizationConfirmed(false);
       setNotice("Link colado. Toque em “Ler título” para continuar.");
     } catch {
       setNotice("Não consegui acessar a área de transferência. Cole o link no campo.");
@@ -247,7 +288,7 @@ export default function HomeScreen() {
         <View style={styles.introRow}>
           <View style={styles.introCopy}>
             <Text style={styles.pageTitle}>Seu vídeo, no formato certo.</Text>
-            <Text style={styles.pageSubtitle}>Cole o link para ler o título ou importe um vídeo seu.</Text>
+            <Text style={styles.pageSubtitle}>Cole um link autorizado para ver o título ou edite um vídeo local.</Text>
           </View>
           <View style={styles.introIcon}>
             <Ionicons name="scan-outline" size={22} color={COLORS.ink} />
@@ -258,12 +299,15 @@ export default function HomeScreen() {
           <SectionHeading
             kicker="01 · link"
             title="Título do YouTube"
-            detail="O link serve para ler o título; o vídeo não é baixado daqui."
+            detail="No Android, você também pode baixar um MP4 autorizado diretamente no aparelho."
           />
           <View style={styles.linkInputRow}>
             <TextInput
               value={youtubeLink}
-              onChangeText={setYoutubeLink}
+              onChangeText={(value) => {
+                setYoutubeLink(value);
+                setAuthorizationConfirmed(false);
+              }}
               placeholder="Cole o link do vídeo"
               placeholderTextColor="#9AA1A8"
               autoCapitalize="none"
@@ -284,8 +328,42 @@ export default function HomeScreen() {
             icon="text-outline"
             onPress={readTitle}
             loading={readingTitle}
+            disabled={busy || downloadingYoutube}
             secondary
           />
+          {Platform.OS === "android" ? (
+            <View style={styles.downloadGroup}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: authorizationConfirmed }}
+                onPress={() => setAuthorizationConfirmed((current) => !current)}
+                style={styles.downloadConsentRow}
+              >
+                <Ionicons
+                  name={authorizationConfirmed ? "checkmark-circle" : "ellipse-outline"}
+                  size={20}
+                  color={authorizationConfirmed ? COLORS.ink : COLORS.muted}
+                />
+                <Text style={styles.downloadConsentText}>
+                  Confirmo que sou titular ou tenho autorização para baixar este vídeo.
+                </Text>
+              </Pressable>
+              <Text style={styles.downloadDisclaimer}>
+                Apenas MP4 até 720p, sem login ou cookies. Vídeos restritos ou sem formato compatível podem falhar.
+              </Text>
+              <ActionButton
+                label={downloadingYoutube ? `Baixando ${downloadProgress}%…` : "Baixar MP4 (até 720p)"}
+                icon="download-outline"
+                onPress={downloadVideo}
+                disabled={!youtubeLink.trim() || !authorizationConfirmed || busy}
+                loading={downloadingYoutube}
+              />
+            </View>
+          ) : (
+            <Text style={styles.platformNote}>
+              O download com yt-dlp está disponível no APK Android completo. No Preview, importe um arquivo local.
+            </Text>
+          )}
         </View>
 
         <View style={styles.importCard}>
@@ -293,7 +371,12 @@ export default function HomeScreen() {
             <Text style={styles.importTitle}>Vai editar um vídeo?</Text>
             <Text style={styles.importDetail}>Escolha um arquivo que você tenha autorização para usar.</Text>
           </View>
-          <ActionButton label="Importar vídeo" icon="folder-open-outline" onPress={pickVideo} />
+          <ActionButton
+            label="Importar vídeo"
+            icon="folder-open-outline"
+            onPress={pickVideo}
+            disabled={busy || downloadingYoutube}
+          />
         </View>
 
         <View style={styles.sectionBlock}>
@@ -477,7 +560,7 @@ export default function HomeScreen() {
             label={busy ? "Exportando…" : "Exportar vídeo"}
             icon="arrow-up-circle-outline"
             onPress={handleExport}
-            disabled={!videoUri || busy}
+            disabled={!videoUri || busy || downloadingYoutube}
             loading={busy}
           />
           {!videoUri ? <Text style={styles.exportDisabledHint}>Importe um vídeo para ativar a exportação.</Text> : null}
@@ -492,7 +575,7 @@ export default function HomeScreen() {
             </Pressable>
           </View>
         ) : null}
-        <Text style={styles.footer}>Simple Is · edição local, compartilhamento à sua escolha.</Text>
+        <Text style={styles.footer}>Simple Is · download autorizado, edição e exportação no aparelho.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -591,6 +674,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
+  downloadGroup: { marginTop: 12, gap: 9 },
+  downloadConsentRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 2 },
+  downloadConsentText: { flex: 1, color: COLORS.ink, fontSize: 11, lineHeight: 16, fontWeight: "700" },
+  downloadDisclaimer: { color: COLORS.muted, fontSize: 10, lineHeight: 15 },
+  platformNote: { color: COLORS.muted, fontSize: 11, lineHeight: 16, marginTop: 11 },
   primaryButton: { backgroundColor: COLORS.ink },
   secondaryButton: { backgroundColor: COLORS.paleBlue },
   disabledButton: { opacity: 0.46 },

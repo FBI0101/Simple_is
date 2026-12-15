@@ -31,6 +31,11 @@ export function parseYouTubeVideoId(input: string): string | null {
   return candidate && VIDEO_ID_PATTERN.test(candidate) ? candidate : null;
 }
 
+export function getCanonicalYouTubeUrl(input: string): string | null {
+  const videoId = parseYouTubeVideoId(input);
+  return videoId ? `https://www.youtube.com/watch?v=${videoId}` : null;
+}
+
 export async function fetchYouTubeTitle(input: string): Promise<string> {
   const videoId = parseYouTubeVideoId(input);
   if (!videoId) throw new Error("Cole um link válido de vídeo do YouTube.");

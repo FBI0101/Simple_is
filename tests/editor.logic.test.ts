@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getAspectRatio, isHexColor, normalizeHexColor } from "../lib/editor-options";
-import { parseYouTubeVideoId } from "../lib/youtube";
+import { getCanonicalYouTubeUrl, parseYouTubeVideoId } from "../lib/youtube";
 
 describe("parseYouTubeVideoId", () => {
   it("reads watch, short, shorts and embed links", () => {
@@ -16,6 +16,13 @@ describe("parseYouTubeVideoId", () => {
     expect(parseYouTubeVideoId("https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ")).toBeNull();
     expect(parseYouTubeVideoId("https://youtube.com/watch?v=short")).toBeNull();
     expect(parseYouTubeVideoId("not a link")).toBeNull();
+  });
+
+  it("canonicalizes accepted YouTube URLs and refuses other hosts", () => {
+    expect(getCanonicalYouTubeUrl("https://youtu.be/dQw4w9WgXcQ?t=8")).toBe(
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    );
+    expect(getCanonicalYouTubeUrl("https://example.com/watch?v=dQw4w9WgXcQ")).toBeNull();
   });
 });
 

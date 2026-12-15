@@ -1,0 +1,9 @@
+{
+  "name": "simpleis-ytdlp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ponte Expo Android local para downloads yt-dlp autorizados no Simple Is",
+  "main": "src/SimpleIsYtDlpModule.ts",
+  "types": "src/SimpleIsYtDlp.types.ts",
+  "platforms": ["android"]
+}

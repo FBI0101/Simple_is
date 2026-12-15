@@ -40,8 +40,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Python for yt-dlp Android
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Build pinned yt-dlp Android library
+        run: bash scripts/build-ytdlp-android.sh
 
       - name: Install JavaScript dependencies
         run: pnpm install --frozen-lockfile
