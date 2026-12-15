@@ -36,3 +36,11 @@
 - Media3 Transformer — exemplo oficial de app de edição: https://developer.android.com/media/implement/editing-app
 - Media3 `Presentation` documenta que as áreas vazias do quadro exportado são pretas: https://github.com/androidx/media/blob/release/libraries/effect/src/main/java/androidx/media3/effect/Presentation.java
 - Módulo Expo/Android usado para exportação: https://github.com/hortemo/expo-media3-transformer (versão npm 1.0.1).
+
+## Referências do build GitHub Actions
+- Expo prebuild/Continuous Native Generation para gerar Android a partir da configuração: https://docs.expo.dev/workflow/continuous-native-generation/ (consultado em 2026-12-15).
+- Compilação Android local/Gradle e uso de assinatura debug: https://docs.expo.dev/guides/local-app-production/ (documentação atualizada em 2026-11-02).
+- Comandos/profiles para gerar APK instalável: https://docs.expo.dev/build-reference/apk/ (documentação atualizada em 2026-11-02).
+- Setup Android SDK para GitHub Actions: https://github.com/android-actions/setup-android.
+- Setup do pnpm em GitHub Actions: https://github.com/pnpm/action-setup.
+- Upload e retenção de artifacts no GitHub Actions: https://github.com/actions/upload-artifact (configurado no workflow para 30 dias).

@@ -1,12 +1,16 @@
 # Simple Is — APK Android
 
-O projeto está preparado para gerar um APK Android de uso pessoal. A versão usa Expo/React Native, importa vídeos locais, mostra o título público de um link do YouTube, oferece proporções e modos de corte predefinidos, salva modelos no aparelho e prepara um MP4 editado no Android para abrir o compartilhamento nativo.
+Este repositório gera automaticamente um APK Android de teste com GitHub Actions. O fluxo compila o projeto nativo no runner do GitHub, não precisa de token da Expo nem de chave própria de assinatura, e deixa o arquivo como artefato baixável da execução.
 
-## Gerar o APK
+## Baixar o APK
 
-No projeto **Simple Is** no Manus, abra a área de builds do app e escolha **Android APK (Personal use)**. Inicie a compilação e baixe o artefato quando o Dashboard indicar que terminou. A compilação de release é uma ação do proprietário no Dashboard; não foi executada nesta sessão e ainda não há um arquivo `.apk` neste diretório.
+1. Abra [Actions do repositório](https://github.com/FBI0101/Simple_is/actions).
+2. Entre na execução mais recente de **Android APK** com status concluído.
+3. Na seção **Artifacts**, baixe `simple-is-debug-apk` e extraia `app-debug.apk`.
 
-A exportação com corte/proporção usa o módulo Android Media3 incluído no projeto. Portanto, a prévia Web/Expo Go serve para explorar a interface, mas a exportação final deve ser testada no APK Android.
+Uma execução é iniciada a cada push para `main`; também é possível iniciar uma manualmente em **Actions → Android APK → Run workflow**. O artefato fica disponível por 30 dias. Para gerar outro, use **Run workflow** ou envie uma nova alteração para `main`.
+
+O arquivo é um APK de **debug**, instalável em um dispositivo Android para teste. Não é um APK de release assinado para distribuição pela Play Store. A compilação é feita no GitHub Actions; o Dashboard do Manus não é necessário para esse fluxo.
 
 ## Fluxo e limites
 
@@ -17,6 +21,6 @@ A exportação com corte/proporção usa o módulo Android Media3 incluído no p
 - A cor acompanha a prévia e o modelo salvo; os espaços sem imagem no MP4 exportado nesta versão ficam pretos.
 - O app não publica automaticamente nem envia o vídeo para o servidor.
 
-## Verificações feitas
+## Verificações do projeto
 
-`pnpm check`, `pnpm lint`, `pnpm test` e `pnpm exec expo install --check` foram executados; TypeScript, lint e compatibilidade Expo passaram, e os testes automatizados passaram (um teste preexistente de autenticação permanece ignorado pelo starter).
+O TypeScript, lint, testes e compatibilidade das dependências Expo passaram localmente. O workflow repete TypeScript, testes e lint antes de compilar o APK.
