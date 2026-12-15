@@ -19,7 +19,7 @@ git -C "$SOURCE_DIR" checkout --detach "$SOURCE_REF"
 
 (
   cd "$SOURCE_DIR"
-  ./gradlew --no-daemon --stacktrace :library:assembleRelease
+  bash ./gradlew --no-daemon --stacktrace :library:assembleRelease
 )
 
 AAR_PATH="$(find "$SOURCE_DIR/library/build/outputs/aar" -maxdepth 1 -type f -name '*release.aar' -print -quit)"
