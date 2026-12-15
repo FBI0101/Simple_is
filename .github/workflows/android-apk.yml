@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-apk:
-    name: Build Android debug APK
+    name: Build standalone Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -56,15 +56,16 @@ jobs:
         run: pnpm exec expo prebuild --clean --platform android --no-install
         env:
           EXPO_NO_GIT_STATUS: '1'
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
 
-      - name: Build installable APK
+      - name: Build standalone APK with bundled JavaScript
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: simple-is-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: simple-is-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

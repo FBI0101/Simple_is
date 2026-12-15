@@ -1,16 +1,16 @@
 # Simple Is — APK Android
 
-Este repositório gera automaticamente um APK Android de teste com GitHub Actions. O fluxo compila o projeto nativo no runner do GitHub, não precisa de token da Expo nem de chave própria de assinatura, e deixa o arquivo como artefato baixável da execução.
+Este repositório gera automaticamente um APK Android standalone com GitHub Actions. A variante release incorpora o bundle JavaScript, então abre sem Metro/Expo Go. O APK é assinado com a chave debug gerada no runner, não precisa de token da Expo nem de segredo de assinatura, e fica como artefato baixável da execução.
 
 ## Baixar o APK
 
 1. Abra [Actions do repositório](https://github.com/FBI0101/Simple_is/actions).
 2. Entre na execução mais recente de **Android APK** com status concluído.
-3. Na seção **Artifacts**, baixe `simple-is-debug-apk` e extraia `app-debug.apk`.
+3. Na seção **Artifacts**, baixe `simple-is-release-apk` e extraia `app-release.apk`.
 
 Uma execução é iniciada a cada push para `main`; também é possível iniciar uma manualmente em **Actions → Android APK → Run workflow**. O artefato fica disponível por 30 dias. Para gerar outro, use **Run workflow** ou envie uma nova alteração para `main`.
 
-O arquivo é um APK de **debug**, instalável em um dispositivo Android para teste. Não é um APK de release assinado para distribuição pela Play Store. A compilação é feita no GitHub Actions; o Dashboard do Manus não é necessário para esse fluxo.
+O arquivo é standalone e instalável para teste, mas sua assinatura debug não serve para publicar na Play Store. Cada execução do GitHub usa uma chave debug nova; ao instalar esta correção, desinstale primeiro a versão anterior se o Android recusar a atualização por diferença de assinatura. A compilação é feita no GitHub Actions; o Dashboard do Manus não é necessário para esse fluxo.
 
 ## Fluxo e limites
 
